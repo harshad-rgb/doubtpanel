@@ -1,0 +1,675 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; }
+
+  .sc-shell {
+    background: #0D1117;
+    min-height: 640px;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #E6EDF3;
+    font-size: 13px;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: #161B22;
+    border-bottom: 1px solid #30363D;
+    padding: 0 16px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .topbar-logo {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo-icon {
+    width: 28px; height: 28px;
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: white;
+  }
+  .logo-text { font-size: 15px; font-weight: 600; color: #E6EDF3; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 10px; color: #7D8590; letter-spacing: 1px; text-transform: uppercase; margin-top: -2px; }
+  .topbar-nav { display: flex; gap: 4px; margin-left: 24px; }
+  .nav-item {
+    padding: 6px 12px; border-radius: 6px; font-size: 12px;
+    color: #7D8590; cursor: pointer; transition: all 0.15s;
+  }
+  .nav-item:hover { background: #21262D; color: #E6EDF3; }
+  .nav-item.active { background: #21262D; color: #58A6FF; }
+  .nav-badge {
+    background: #DA3633; color: white; font-size: 10px; font-weight: 700;
+    padding: 1px 5px; border-radius: 10px; margin-left: 4px;
+  }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+  .class-pill {
+    background: #21262D; border: 1px solid #30363D;
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; color: #7D8590;
+  }
+  .class-pill span { color: #58A6FF; font-weight: 600; }
+  .teacher-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #2563EB, #7C3AED);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: white;
+  }
+
+  /* Main layout */
+  .main {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Left panel - doubts list */
+  .doubts-panel {
+    width: 300px;
+    flex-shrink: 0;
+    background: #161B22;
+    border-right: 1px solid #30363D;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 12px 14px 8px;
+    border-bottom: 1px solid #30363D;
+    flex-shrink: 0;
+  }
+  .panel-title {
+    font-size: 12px; font-weight: 600; color: #7D8590;
+    text-transform: uppercase; letter-spacing: 0.5px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #3FB950;
+    display: inline-block; margin-right: 5px;
+    box-shadow: 0 0 0 2px rgba(63,185,80,0.25);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(63,185,80,0.25); }
+    50% { box-shadow: 0 0 0 5px rgba(63,185,80,0.1); }
+  }
+  .filter-tabs {
+    display: flex; gap: 4px; margin-top: 8px;
+  }
+  .ftab {
+    font-size: 11px; padding: 3px 9px; border-radius: 20px;
+    cursor: pointer; transition: all 0.15s;
+    color: #7D8590; border: 1px solid transparent;
+  }
+  .ftab.active { background: #21262D; border-color: #30363D; color: #E6EDF3; }
+  .ftab:hover { color: #E6EDF3; }
+
+  .doubts-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px 8px;
+  }
+  .doubts-list::-webkit-scrollbar { width: 4px; }
+  .doubts-list::-webkit-scrollbar-track { background: transparent; }
+  .doubts-list::-webkit-scrollbar-thumb { background: #30363D; border-radius: 4px; }
+
+  .doubt-card {
+    padding: 10px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .doubt-card:hover { background: #21262D; border-color: #30363D; }
+  .doubt-card.selected { background: #1C2333; border-color: #1F6FEB; }
+  .doubt-card.resolved { opacity: 0.45; }
+
+  .dc-top { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; }
+  .student-avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+  .av-blue { background: #0D419D; color: #58A6FF; }
+  .av-green { background: #0F3D1F; color: #3FB950; }
+  .av-purple { background: #2E1A47; color: #BC8CFF; }
+  .av-orange { background: #3D1F00; color: #F0883E; }
+  .av-teal { background: #0D2E2E; color: #39C5CF; }
+  .av-pink { background: #3D0B1F; color: #F778A1; }
+  .av-yellow { background: #3D2B00; color: #E3B341; }
+
+  .student-name { font-size: 12px; font-weight: 500; color: #C9D1D9; flex: 1; }
+  .doubt-time { font-size: 10px; color: #7D8590; }
+  .doubt-subject {
+    font-size: 10px; padding: 1px 7px; border-radius: 10px;
+    font-weight: 500; margin-bottom: 5px; display: inline-block;
+  }
+  .sub-elec { background: #0D2E4A; color: #39C5CF; }
+  .sub-mech { background: #2E1A00; color: #F0883E; }
+  .sub-cs { background: #1A0D3D; color: #BC8CFF; }
+  .sub-civil { background: #0D2E1A; color: #3FB950; }
+  .sub-math { background: #3D0D1A; color: #F778A1; }
+
+  .doubt-text {
+    font-size: 12px; color: #8B949E; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .doubt-card.selected .doubt-text { color: #C9D1D9; }
+
+  .dc-bottom { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .source-tag {
+    font-size: 10px; color: #7D8590;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .upvote-tag {
+    font-size: 10px; color: #7D8590; margin-left: auto;
+    display: flex; align-items: center; gap: 3px;
+  }
+  .upvote-tag.hot { color: #F0883E; }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-left: auto;
+  }
+  .s-new { background: #F0883E; }
+  .s-inprog { background: #E3B341; }
+  .s-done { background: #3FB950; }
+
+  /* Right - workspace */
+  .workspace {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #0D1117;
+    overflow: hidden;
+  }
+
+  .workspace-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #7D8590;
+    gap: 12px;
+  }
+  .empty-icon {
+    width: 56px; height: 56px;
+    background: #161B22;
+    border: 1px solid #30363D;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+
+  .workspace-active { display: flex; flex-direction: column; flex: 1; }
+
+  /* Doubt detail header */
+  .detail-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid #30363D;
+    background: #161B22;
+    flex-shrink: 0;
+  }
+  .dh-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .dh-student { font-size: 14px; font-weight: 600; color: #E6EDF3; }
+  .dh-meta { font-size: 11px; color: #7D8590; }
+  .dh-question {
+    font-size: 15px; color: #C9D1D9; line-height: 1.5; font-weight: 400;
+  }
+  .dh-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    padding: 5px 12px; border-radius: 6px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    border: none; transition: all 0.15s;
+  }
+  .btn-primary { background: #1F6FEB; color: white; }
+  .btn-primary:hover { background: #2179F5; }
+  .btn-ghost { background: transparent; color: #7D8590; border: 1px solid #30363D; }
+  .btn-ghost:hover { background: #21262D; color: #E6EDF3; }
+  .btn-success { background: #196C2E; color: #3FB950; }
+  .btn-success:hover { background: #1C7A34; }
+
+  /* Whiteboard area */
+  .wb-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  .wb-toolbar {
+    display: flex; align-items: center; gap: 6px;
+    background: #161B22; border: 1px solid #30363D;
+    padding: 7px 10px; border-radius: 8px; flex-shrink: 0;
+  }
+  .wb-tool {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 14px; transition: all 0.15s;
+    color: #7D8590; border: 1px solid transparent;
+  }
+  .wb-tool:hover { background: #21262D; color: #E6EDF3; }
+  .wb-tool.active { background: #21262D; border-color: #1F6FEB; color: #58A6FF; }
+  .wb-sep { width: 1px; height: 20px; background: #30363D; margin: 0 4px; }
+  .color-dot {
+    width: 18px; height: 18px; border-radius: 50%; cursor: pointer;
+    border: 2px solid transparent; transition: all 0.15s;
+  }
+  .color-dot.active { border-color: white; }
+  .stroke-btn {
+    padding: 3px 8px; border-radius: 4px; font-size: 11px;
+    cursor: pointer; color: #7D8590; border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .stroke-btn.active { background: #21262D; color: #E6EDF3; border-color: #30363D; }
+  .wb-spacer { flex: 1; }
+
+  canvas#wb {
+    flex: 1;
+    background: #FAFAF8;
+    border-radius: 8px;
+    border: 1px solid #30363D;
+    cursor: crosshair;
+    display: block;
+    width: 100%;
+  }
+
+  /* Stats row */
+  .stats-row {
+    display: flex; gap: 8px; padding: 8px 12px 0;
+    flex-shrink: 0;
+  }
+  .stat-chip {
+    background: #161B22; border: 1px solid #30363D;
+    border-radius: 6px; padding: 6px 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .stat-num { font-size: 18px; font-weight: 600; color: #E6EDF3; }
+  .stat-lbl { font-size: 10px; color: #7D8590; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  .add-doubt-btn {
+    margin: 8px; padding: 8px;
+    background: #21262D; border: 1px dashed #30363D;
+    border-radius: 8px; text-align: center;
+    font-size: 12px; color: #7D8590; cursor: pointer;
+    transition: all 0.15s; flex-shrink: 0;
+  }
+  .add-doubt-btn:hover { background: #262C35; color: #58A6FF; border-color: #1F6FEB; }
+
+  /* Channel icons */
+  .ch-whatsapp { color: #25D366; }
+  .ch-form { color: #58A6FF; }
+  .ch-verbal { color: #F0883E; }
+  .ch-sms { color: #BC8CFF; }
+</style>
+
+<div class="sc-shell">
+
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-icon">S</div>
+      <div>
+        <div class="logo-text">SwiftClass</div>
+        <div class="logo-sub">SmartPanel OS</div>
+      </div>
+    </div>
+    <div class="topbar-nav">
+      <div class="nav-item">Dashboard</div>
+      <div class="nav-item">Attendance</div>
+      <div class="nav-item active">Doubts <span class="nav-badge" id="badge-count">5</span></div>
+      <div class="nav-item">Resources</div>
+      <div class="nav-item">Analytics</div>
+    </div>
+    <div class="topbar-right">
+      <div class="class-pill">Dept: <span>Electronics</span> · Sem <span>4</span> · Batch <span>A</span></div>
+      <div class="teacher-avatar">RS</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-chip">
+      <div>
+        <div class="stat-num" id="stat-total">8</div>
+        <div class="stat-lbl">Total today</div>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div>
+        <div class="stat-num" style="color:#F0883E" id="stat-new">5</div>
+        <div class="stat-lbl">Pending</div>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div>
+        <div class="stat-num" style="color:#E3B341" id="stat-prog">1</div>
+        <div class="stat-lbl">In progress</div>
+      </div>
+    </div>
+    <div class="stat-chip">
+      <div>
+        <div class="stat-num" style="color:#3FB950" id="stat-done">2</div>
+        <div class="stat-lbl">Resolved</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="doubts-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <span><span class="live-dot"></span>Live Doubt Queue</span>
+          <span id="q-count">8 doubts</span>
+        </div>
+        <div class="filter-tabs">
+          <div class="ftab active" onclick="filterDoubts('all', this)">All</div>
+          <div class="ftab" onclick="filterDoubts('new', this)">New</div>
+          <div class="ftab" onclick="filterDoubts('inprog', this)">Active</div>
+          <div class="ftab" onclick="filterDoubts('done', this)">Done</div>
+        </div>
+      </div>
+
+      <div class="doubts-list" id="doubts-list"></div>
+
+      <div class="add-doubt-btn" onclick="simulateNewDoubt()">+ Simulate incoming doubt</div>
+    </div>
+
+    <div class="workspace">
+      <div class="workspace-empty" id="empty-state">
+        <div class="empty-icon">✏️</div>
+        <div style="font-size:14px; color: #C9D1D9; font-weight:500;">Select a doubt to begin</div>
+        <div style="font-size:12px; text-align:center; max-width:220px; line-height:1.5">
+          Click any doubt from the queue to open it on the whiteboard
+        </div>
+      </div>
+
+      <div class="workspace-active" id="active-ws" style="display:none;">
+        <div class="detail-header">
+          <div class="dh-top">
+            <div id="ws-avatar" class="student-avatar av-blue" style="width:32px;height:32px;font-size:12px;"></div>
+            <div>
+              <div id="ws-student" class="dh-student"></div>
+              <div id="ws-meta" class="dh-meta"></div>
+            </div>
+            <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+              <div id="ws-subject" class="doubt-subject"></div>
+              <div id="ws-status-label" style="font-size:11px; color:#E3B341;"></div>
+            </div>
+          </div>
+          <div id="ws-question" class="dh-question"></div>
+          <div class="dh-actions">
+            <button class="btn btn-primary" onclick="markInProgress()">Start Explaining</button>
+            <button class="btn btn-success" onclick="markResolved()">Mark Resolved</button>
+            <button class="btn btn-ghost" onclick="clearCanvas()">Clear Board</button>
+            <button class="btn btn-ghost" onclick="shareBoard()">Share to Students</button>
+          </div>
+        </div>
+
+        <div class="wb-container">
+          <div class="wb-toolbar">
+            <div class="wb-tool active" id="tool-pen" onclick="setTool('pen', this)" title="Pen">✏️</div>
+            <div class="wb-tool" id="tool-line" onclick="setTool('line', this)" title="Line">╱</div>
+            <div class="wb-tool" id="tool-rect" onclick="setTool('rect', this)" title="Rectangle">▭</div>
+            <div class="wb-tool" id="tool-circle" onclick="setTool('circle', this)" title="Circle">◯</div>
+            <div class="wb-tool" id="tool-text" onclick="setTool('text', this)" title="Text">T</div>
+            <div class="wb-sep"></div>
+            <div class="wb-tool" id="tool-erase" onclick="setTool('erase', this)" title="Eraser">⬜</div>
+            <div class="wb-sep"></div>
+            <div class="color-dot active" style="background:#1a1a1a;" onclick="setColor('#1a1a1a', this)" title="Black"></div>
+            <div class="color-dot" style="background:#1F6FEB;" onclick="setColor('#1F6FEB', this)" title="Blue"></div>
+            <div class="color-dot" style="background:#DA3633;" onclick="setColor('#DA3633', this)" title="Red"></div>
+            <div class="color-dot" style="background:#1a7f37;" onclick="setColor('#1a7f37', this)" title="Green"></div>
+            <div class="color-dot" style="background:#9a3fbf;" onclick="setColor('#9a3fbf', this)" title="Purple"></div>
+            <div class="color-dot" style="background:#E3B341;" onclick="setColor('#E3B341', this)" title="Yellow"></div>
+            <div class="wb-sep"></div>
+            <div class="stroke-btn active" onclick="setStroke(2, this)">S</div>
+            <div class="stroke-btn" onclick="setStroke(4, this)">M</div>
+            <div class="stroke-btn" onclick="setStroke(7, this)">L</div>
+            <div class="wb-spacer"></div>
+            <div class="wb-tool" onclick="undoCanvas()" title="Undo">↩</div>
+          </div>
+          <canvas id="wb"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const doubts = [
+  { id:1, name:'Rajesh Kumar', initials:'RK', av:'av-blue', subject:'Electronics', subCls:'sub-elec', q:'What is the difference between NPN and PNP transistors and when should we use each?', time:'2m ago', source:'WhatsApp', upvotes:4, status:'new' },
+  { id:2, name:'Priya Sharma', initials:'PS', av:'av-green', subject:'Mech', subCls:'sub-mech', q:'How does a four-stroke engine cycle work? Confused about the compression stroke.', time:'5m ago', source:'Form', upvotes:7, status:'new' },
+  { id:3, name:'Amit Verma', initials:'AV', av:'av-purple', subject:'CS', subCls:'sub-cs', q:'Can you explain time complexity of merge sort vs quick sort with examples?', time:'8m ago', source:'WhatsApp', upvotes:11, status:'inprog' },
+  { id:4, name:'Sneha Patel', initials:'SP', av:'av-orange', subject:'Electronics', subCls:'sub-elec', q:'What is the purpose of a bypass capacitor in amplifier circuits?', time:'12m ago', source:'Verbal', upvotes:2, status:'new' },
+  { id:5, name:'Vikram Singh', initials:'VS', av:'av-teal', subject:'Math', subCls:'sub-math', q:'How to solve differential equations using Laplace transform?', time:'15m ago', source:'Form', upvotes:6, status:'new' },
+  { id:6, name:'Ananya Roy', initials:'AR', av:'av-pink', subject:'Civil', subCls:'sub-civil', q:'What is the difference between shear force and bending moment diagrams?', time:'20m ago', source:'WhatsApp', upvotes:3, status:'new' },
+  { id:7, name:'Deepak Yadav', initials:'DY', av:'av-yellow', subject:'Mech', subCls:'sub-mech', q:'Explain thermodynamic cycles - Carnot vs Rankine cycle.', time:'28m ago', source:'Form', upvotes:5, status:'done' },
+  { id:8, name:'Kavya Nair', initials:'KN', av:'av-blue', subject:'CS', subCls:'sub-cs', q:'How does memory management work in operating systems? Stack vs heap?', time:'35m ago', source:'WhatsApp', upvotes:9, status:'done' },
+];
+
+let currentFilter = 'all';
+let selectedId = null;
+let currentTool = 'pen';
+let currentColor = '#1a1a1a';
+let strokeWidth = 2;
+let drawing = false;
+let startX, startY, snapshot;
+let history = [];
+let canvas, ctx;
+
+const sourceIcons = { WhatsApp:'📱', Form:'📋', Verbal:'🎙️', SMS:'💬' };
+
+function renderList() {
+  const list = document.getElementById('doubts-list');
+  const filtered = doubts.filter(d => currentFilter === 'all' || d.status === currentFilter);
+  list.innerHTML = filtered.map(d => `
+    <div class="doubt-card ${d.status === 'done' ? 'resolved' : ''} ${selectedId === d.id ? 'selected' : ''}"
+         onclick="selectDoubt(${d.id})">
+      <div class="dc-top">
+        <div class="student-avatar ${d.av}">${d.initials}</div>
+        <div class="student-name">${d.name}</div>
+        <div class="doubt-time">${d.time}</div>
+      </div>
+      <div class="doubt-subject ${d.subCls}">${d.subject}</div>
+      <div class="doubt-text">${d.q}</div>
+      <div class="dc-bottom">
+        <span class="source-tag">${sourceIcons[d.source] || '📋'} ${d.source}</span>
+        <span class="upvote-tag ${d.upvotes >= 7 ? 'hot' : ''}">▲ ${d.upvotes}</span>
+        <span class="status-dot ${d.status === 'new' ? 's-new' : d.status === 'inprog' ? 's-inprog' : 's-done'}"></span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterDoubts(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.ftab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderList();
+}
+
+function selectDoubt(id) {
+  selectedId = id;
+  const d = doubts.find(x => x.id === id);
+  renderList();
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('active-ws').style.display = 'flex';
+  document.getElementById('ws-avatar').className = `student-avatar ${d.av}`;
+  document.getElementById('ws-avatar').textContent = d.initials;
+  document.getElementById('ws-student').textContent = d.name;
+  document.getElementById('ws-meta').textContent = `Via ${d.source} · ${d.time} · ${d.upvotes} students had same doubt`;
+  document.getElementById('ws-question').textContent = '"' + d.q + '"';
+  document.getElementById('ws-subject').className = `doubt-subject ${d.subCls}`;
+  document.getElementById('ws-subject').textContent = d.subject;
+  updateStatusLabel(d.status);
+  setTimeout(initCanvas, 50);
+  clearCanvas();
+}
+
+function updateStatusLabel(s) {
+  const el = document.getElementById('ws-status-label');
+  if (s === 'new') { el.textContent = '● New'; el.style.color = '#F0883E'; }
+  else if (s === 'inprog') { el.textContent = '● Explaining'; el.style.color = '#E3B341'; }
+  else { el.textContent = '✓ Resolved'; el.style.color = '#3FB950'; }
+}
+
+function markInProgress() {
+  if (!selectedId) return;
+  const d = doubts.find(x => x.id === selectedId);
+  if (d.status !== 'done') { d.status = 'inprog'; updateStatusLabel('inprog'); updateStats(); renderList(); }
+}
+
+function markResolved() {
+  if (!selectedId) return;
+  const d = doubts.find(x => x.id === selectedId);
+  d.status = 'done';
+  updateStatusLabel('done');
+  updateStats();
+  renderList();
+}
+
+function updateStats() {
+  document.getElementById('stat-new').textContent = doubts.filter(d=>d.status==='new').length;
+  document.getElementById('stat-prog').textContent = doubts.filter(d=>d.status==='inprog').length;
+  document.getElementById('stat-done').textContent = doubts.filter(d=>d.status==='done').length;
+  document.getElementById('stat-total').textContent = doubts.length;
+  document.getElementById('badge-count').textContent = doubts.filter(d=>d.status!=='done').length;
+  document.getElementById('q-count').textContent = doubts.length + ' doubts';
+}
+
+let simCount = 0;
+const simDoubts = [
+  { name:'Rahul Gupta', initials:'RG', av:'av-teal', subject:'Electronics', subCls:'sub-elec', q:'What is the role of the emitter resistor in a common emitter amplifier?' },
+  { name:'Pooja Mishra', initials:'PM', av:'av-pink', subject:'CS', subCls:'sub-cs', q:'How does TCP handshake work? When is it used vs UDP?' },
+  { name:'Arjun Das', initials:'AD', av:'av-yellow', subject:'Mech', subCls:'sub-mech', q:'What is the difference between stress and strain in materials?' },
+];
+
+function simulateNewDoubt() {
+  const sim = simDoubts[simCount % simDoubts.length];
+  simCount++;
+  doubts.unshift({ id: Date.now(), ...sim, time:'just now', source:'WhatsApp', upvotes:1, status:'new' });
+  updateStats();
+  renderList();
+}
+
+function initCanvas() {
+  canvas = document.getElementById('wb');
+  if (!canvas) return;
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+  ctx = canvas.getContext('2d');
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  canvas.onmousedown = startDraw;
+  canvas.onmousemove = draw;
+  canvas.onmouseup = stopDraw;
+  canvas.onmouseleave = stopDraw;
+}
+
+function startDraw(e) {
+  drawing = true;
+  const r = canvas.getBoundingClientRect();
+  startX = e.clientX - r.left;
+  startY = e.clientY - r.top;
+  if (currentTool === 'pen' || currentTool === 'erase') {
+    ctx.beginPath();
+    ctx.moveTo(startX, startY);
+  } else {
+    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  }
+}
+
+function draw(e) {
+  if (!drawing) return;
+  const r = canvas.getBoundingClientRect();
+  const x = e.clientX - r.left;
+  const y = e.clientY - r.top;
+  ctx.lineWidth = strokeWidth;
+  if (currentTool === 'erase') {
+    ctx.strokeStyle = '#FAFAF8';
+    ctx.lineWidth = strokeWidth * 5;
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    return;
+  }
+  ctx.strokeStyle = currentColor;
+  if (currentTool === 'pen') {
+    ctx.lineTo(x, y);
+    ctx.stroke();
+  } else {
+    ctx.putImageData(snapshot, 0, 0);
+    ctx.beginPath();
+    if (currentTool === 'line') {
+      ctx.moveTo(startX, startY); ctx.lineTo(x, y); ctx.stroke();
+    } else if (currentTool === 'rect') {
+      ctx.strokeRect(startX, startY, x - startX, y - startY);
+    } else if (currentTool === 'circle') {
+      const rx = (x - startX) / 2, ry = (y - startY) / 2;
+      ctx.ellipse(startX + rx, startY + ry, Math.abs(rx), Math.abs(ry), 0, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+}
+
+function stopDraw() {
+  if (!drawing) return;
+  drawing = false;
+  if (ctx) history.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+  ctx.beginPath();
+}
+
+function setTool(t, el) {
+  currentTool = t;
+  document.querySelectorAll('.wb-tool').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  canvas.style.cursor = t === 'erase' ? 'cell' : t === 'text' ? 'text' : 'crosshair';
+}
+
+function setColor(c, el) {
+  currentColor = c;
+  document.querySelectorAll('.color-dot').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  if (currentTool === 'erase') setTool('pen', document.getElementById('tool-pen'));
+}
+
+function setStroke(s, el) {
+  strokeWidth = s;
+  document.querySelectorAll('.stroke-btn').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function clearCanvas() {
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  history = [];
+}
+
+function undoCanvas() {
+  if (!ctx || history.length < 2) {
+    if (history.length === 1) { ctx.clearRect(0,0,canvas.width,canvas.height); history=[]; }
+    return;
+  }
+  history.pop();
+  ctx.putImageData(history[history.length - 1], 0, 0);
+}
+
+function shareBoard() {
+  const btn = event.target;
+  const orig = btn.textContent;
+  btn.textContent = '✓ Shared to screens';
+  btn.style.color = '#3FB950';
+  setTimeout(() => { btn.textContent = orig; btn.style.color = ''; }, 2000);
+}
+
+renderList();
+updateStats();
+</script>
